@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carbon Footprint Awareness Platform</title>
+  <meta name="description" content="Calculate, track, and reduce your carbon footprint with actionable challenges and AI coaching.">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: '#1A3D2E',
+            leaf: '#3CB371',
+            mint: '#D4EDDA',
+            earth: '#8B6914',
+            surface: '#F7F9F7',
+            card: '#FFFFFF',
+            txt: '#1C2B22',
+            muted: '#6B8C76',
+            danger: '#C0392B',
+            warning: '#D97706'
+          },
+          fontFamily: {
+            display: ['Playfair Display', 'serif'],
+            sans: ['DM Sans', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'Liberation Mono', 'Courier New', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+  
+  <!-- Chart.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-surface text-txt antialiased min-h-screen flex flex-col">
+
+  <!-- Skip link for accessibility -->
+  <a href="#main-content" class="skip-link">Skip to content</a>
+
+  <header role="banner" class="bg-forest text-white shadow-md sticky top-0 z-50">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-leaf"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+        <span class="font-display font-bold text-xl tracking-wide">EcoTrack</span>
+      </div>
+      
+      <!-- Desktop Nav -->
+      <nav aria-label="Main navigation" class="hidden sm:flex gap-6">
+        <a href="#calculator" data-nav="calculator" aria-current="page" class="font-medium hover:text-leaf transition-colors py-5 border-b-2 border-leaf">Calculator</a>
+        <a href="#dashboard" data-nav="dashboard" class="font-medium hover:text-leaf transition-colors py-5 border-b-2 border-transparent">Dashboard</a>
+        <a href="#challenges" data-nav="challenges" class="font-medium hover:text-leaf transition-colors py-5 border-b-2 border-transparent">Challenges</a>
+        <a href="#education" data-nav="education" class="font-medium hover:text-leaf transition-colors py-5 border-b-2 border-transparent">Hub</a>
+        <a href="#ai-coach" data-nav="ai-coach" class="font-medium hover:text-leaf transition-colors py-5 border-b-2 border-transparent">AI Coach</a>
+      </nav>
+
+      <!-- Mobile Hamburger -->
+      <button id="hamburger-btn" aria-label="Toggle navigation menu" aria-expanded="false" class="sm:hidden p-2 text-white focus-visible">
+        <span class="hamburger-line mb-[6px]"></span>
+        <span class="hamburger-line mb-[6px]"></span>
+        <span class="hamburger-line"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Nav Overlay -->
+  <div id="mobile-nav" class="mobile-nav hidden fixed inset-0 top-16 bg-forest text-white z-40 flex-col px-6 py-8 gap-6 shadow-xl transition-all">
+    <a href="#calculator" data-nav="calculator" class="text-xl font-medium block">Calculator</a>
+    <a href="#dashboard" data-nav="dashboard" class="text-xl font-medium block">Dashboard</a>
+    <a href="#challenges" data-nav="challenges" class="text-xl font-medium block">Challenges</a>
+    <a href="#education" data-nav="education" class="text-xl font-medium block">Educational Hub</a>
+    <a href="#ai-coach" data-nav="ai-coach" class="text-xl font-medium block">AI Coach</a>
+  </div>
+
+  <main id="main-content" class="flex-grow w-full max-w-6xl mx-auto px-4 py-8">
+    
+    <!-- ==========================================
+         FEATURE A: CALCULATOR
+         ========================================== -->
+    <section id="section-calculator" aria-labelledby="calc-heading" class="section-animate block">
+      <div class="text-center mb-10">
+        <h1 id="calc-heading" class="text-4xl md:text-5xl font-display font-bold text-forest mb-4">Calculate Your Footprint</h1>
+        <p class="text-lg text-muted max-w-2xl mx-auto">Discover your daily environmental impact. Small changes add up to big differences for our planet.</p>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-8">
+        <!-- Input Form -->
+        <div class="bg-card rounded-2xl shadow-sm border border-gray-100 p-6 md:p-8">
+          <form id="calc-form" novalidate>
+            
+            <fieldset class="mb-6">
+              <legend class="font-bold text-lg text-forest mb-3 flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-leaf"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>
+                Transport
+              </legend>
+              <div class="grid md:grid-cols-2 gap-4">
+                <div>
+                  <label for="transport-mode" class="block text-sm font-semibold mb-1">Primary Mode</label>
+                  <select id="transport-mode" class="w-full bg-surface border border-gray-200 rounded-lg p-2.5 focus:ring-2 focus:ring-leaf focus:border-transparent outline-none">
+                    <option value="petrol_car">Petrol Car</option>
+                    <option value="diesel_car">Diesel Car</option>
+                    <option value="electric_car">Electric Car</option>
+                    <option value="hybrid_car">Hybrid Car</option>
+                    <option value="bus">Bus</option>
+                    <option value="train">Train</option>
+                    <option value="motorbike">Motorbike</option>
+                    <option value="bicycle">Bicycle</option>
+                    <option value="walking">Walking</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="transport-km" class="flex justify-between text-sm font-semibold mb-1">
+                    <span>Distance per day</span>
+                    <span class="text-leaf font-bold" id="transport-km-val">0</span>
+                  </label>
+                  <input type="range" id="transport-km" min="0" max="200" step="1" value="0" aria-describedby="transport-km-hint" class="mt-2">
+                  <span id="transport-km-hint" class="hint mt-1 block">kilometers (0–200)</span>
+                </div>
+              </div>
+              <span id="transport-error" role="alert" aria-live="polite" class="error-msg mt-1"></span>
+            </fieldset>
+
+            <fieldset class="mb-6">
+              <legend class="font-bold text-lg text-forest mb-3 flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-leaf"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                Energy
+              </legend>
+              <label for="energy-kwh" class="flex justify-between text-sm font-semibold mb-1">
+                <span>Monthly Electricity Use</span>
+                <span class="text-leaf font-bold" id="energy-kwh-val">0</span>
+              </label>
+              <input type="range" id="energy-kwh" min="0" max="2000" step="10" value="0" aria-describedby="energy-kwh-hint" class="mt-2">
+              <span id="energy-kwh-hint" class="hint mt-1 block">kWh/month (0–2000)</span>
+            </fieldset>
+
+            <fieldset class="mb-6">
+              <legend class="font-bold text-lg text-forest mb-3 flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-leaf"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+                Diet
+              </legend>
+              <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                <label class="flex items-center gap-2 cursor-pointer p-2 border border-gray-100 rounded-lg hover:bg-mint transition-colors">
+                  <input type="radio" name="diet" value="vegan" class="accent-leaf w-4 h-4" checked> <span class="text-sm">Vegan</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer p-2 border border-gray-100 rounded-lg hover:bg-mint transition-colors">
+                  <input type="radio" name="diet" value="vegetarian" class="accent-leaf w-4 h-4"> <span class="text-sm">Vegetarian</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer p-2 border border-gray-100 rounded-lg hover:bg-mint transition-colors">
+                  <input type="radio" name="diet" value="pescatarian" class="accent-leaf w-4 h-4"> <span class="text-sm">Pescatarian</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer p-2 border border-gray-100 rounded-lg hover:bg-mint transition-colors">
+                  <input type="radio" name="diet" value="omnivore" class="accent-leaf w-4 h-4"> <span class="text-sm">Omnivore</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer p-2 border border-gray-100 rounded-lg hover:bg-mint transition-colors">
+                  <input type="radio" name="diet" value="heavy_meat" class="accent-leaf w-4 h-4"> <span class="text-sm">Heavy Meat</span>
+                </label>
+              </div>
+              <span id="diet-error" role="alert" aria-live="polite" class="error-msg mt-1"></span>
+            </fieldset>
+
+            <div class="grid md:grid-cols-2 gap-6 mb-8">
+              <fieldset>
+                <legend class="font-bold text-lg text-forest mb-3 flex items-center gap-2">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-leaf"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                  Waste
+                </legend>
+                <label for="waste-bags" class="block text-sm font-semibold mb-1">Bags per week</label>
+                <input type="number" id="waste-bags" min="0" max="50" value="0" aria-describedby="waste-bags-hint" class="w-full bg-surface border border-gray-200 rounded-lg p-2.5 focus:ring-2 focus:ring-leaf outline-none">
+                <span id="waste-bags-hint" class="hint mt-1 block">10L bags (0–50)</span>
+              </fieldset>
+              
+              <fieldset>
+                <legend class="font-bold text-lg text-forest mb-3 flex items-center gap-2">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-leaf"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                  Shower
+                </legend>
+                <label for="shower-minutes" class="flex justify-between text-sm font-semibold mb-1">
+                  <span>Minutes per day</span>
+                  <span class="text-leaf font-bold" id="shower-minutes-val">0</span>
+                </label>
+                <input type="range" id="shower-minutes" min="0" max="60" step="1" value="0" aria-describedby="shower-minutes-hint" class="mt-2">
+                <span id="shower-minutes-hint" class="hint mt-1 block">minutes (0–60)</span>
+              </fieldset>
+            </div>
+
+            <button type="submit" class="w-full bg-forest text-white font-bold py-3 px-4 rounded-xl hover:bg-opacity-90 transition-all transform active:scale-95 shadow-md">
+              Calculate Impact
+            </button>
+          </form>
+        </div>
+
+        <!-- Result Card -->
+        <div id="calc-result" class="hidden bg-forest text-white rounded-2xl shadow-xl p-6 md:p-8 result-card flex flex-col">
+          <div class="text-center mb-6">
+            <h2 class="text-lg text-mint uppercase tracking-widest font-semibold mb-2">Today's Footprint</h2>
+            <div class="text-6xl font-display font-bold mb-2">
+              <span id="result-total">0.00</span> <span class="text-2xl text-mint font-sans font-normal">kg CO₂e</span>
+            </div>
+            <p id="comparison-status" class="text-leaf font-semibold bg-white bg-opacity-10 py-1 px-4 rounded-full inline-block mt-2"></p>
+          </div>
+
+          <div class="space-y-4 mb-8 flex-grow">
+            <!-- Breakdown Bars -->
+            <div>
+              <div class="flex justify-between text-sm mb-1"><span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:#3CB371"></span>Transport</span> <span id="val-transport">0 kg</span></div>
+              <div class="h-2 w-full bg-white bg-opacity-20 rounded-full overflow-hidden"><div id="bar-transport" class="progress-bar-fill"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-sm mb-1"><span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:#8B6914"></span>Energy</span> <span id="val-energy">0 kg</span></div>
+              <div class="h-2 w-full bg-white bg-opacity-20 rounded-full overflow-hidden"><div id="bar-energy" class="progress-bar-fill"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-sm mb-1"><span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:#2E86C1"></span>Diet</span> <span id="val-diet">0 kg</span></div>
+              <div class="h-2 w-full bg-white bg-opacity-20 rounded-full overflow-hidden"><div id="bar-diet" class="progress-bar-fill"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-sm mb-1"><span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:#E74C3C"></span>Waste</span> <span id="val-waste">0 kg</span></div>
+              <div class="h-2 w-full bg-white bg-opacity-20 rounded-full overflow-hidden"><div id="bar-waste" class="progress-bar-fill"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-sm mb-1"><span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:#9B59B6"></span>Shower</span> <span id="val-shower">0 kg</span></div>
+              <div class="h-2 w-full bg-white bg-opacity-20 rounded-full overflow-hidden"><div id="bar-shower" class="progress-bar-fill"></div></div>
+            </div>
+          </div>
+
+          <div class="bg-surface text-txt rounded-xl p-4">
+            <h3 class="text-sm font-bold text-muted mb-6 uppercase">You vs The World</h3>
+            <div class="comparison-bar bg-mint">
+              <div id="marker-india" class="comparison-marker" data-label="India: 1.9"></div>
+              <div id="marker-world" class="comparison-marker" data-label="World: 4.7"></div>
+              <div id="marker-you" class="comparison-marker" style="background:#8B6914" data-label="You"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         FEATURE B: DASHBOARD
+         ========================================== -->
+    <section id="section-dashboard" aria-labelledby="dash-heading" class="section-animate hidden">
+      <div class="flex flex-col md:flex-row justify-between items-baseline mb-8">
+        <h2 id="dash-heading" class="text-3xl font-display font-bold text-forest">Your Analytics</h2>
+        <div id="trend-indicator" class="flex items-center mt-2 md:mt-0 bg-white px-4 py-2 rounded-lg shadow-sm"></div>
+      </div>
+
+      <!-- Empty State -->
+      <div id="dashboard-empty" class="text-center py-20 bg-white rounded-2xl shadow-sm border border-gray-100 hidden">
+        <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" class="mx-auto text-mint mb-4"><path d="M2 12a10 10 0 1 1 20 0 10 10 0 0 1-20 0zm2 0a8 8 0 1 0 16 0 8 8 0 0 0-16 0zm9-5v6l4 2"/></svg>
+        <h3 class="text-2xl font-display font-bold text-forest mb-2">No Data Yet</h3>
+        <p class="text-muted mb-6">Complete your first calculator entry to see your dashboard.</p>
+        <button onclick="navigate('calculator')" class="bg-leaf text-white px-6 py-2 rounded-full font-bold hover:bg-opacity-90">Go to Calculator</button>
+      </div>
+
+      <!-- Charts -->
+      <div id="dashboard-charts" class="grid lg:grid-cols-3 gap-6 hidden">
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 lg:col-span-1">
+          <h3 class="font-bold text-forest mb-4">Today's Breakdown</h3>
+          <div class="relative w-full aspect-square">
+            <canvas id="chart-doughnut" aria-label="Doughnut chart of today's emissions by category" role="img"></canvas>
+          </div>
+          <div class="sr-only" id="sr-doughnut-table"></div>
+        </div>
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 lg:col-span-2">
+          <h3 class="font-bold text-forest mb-4">7-Day History</h3>
+          <div class="relative w-full h-64 md:h-80">
+            <canvas id="chart-bar" aria-label="Bar chart showing last 7 days of emissions" role="img"></canvas>
+          </div>
+          <div class="sr-only" id="sr-bar-table"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         FEATURE C: CHALLENGES
+         ========================================== -->
+    <section id="section-challenges" aria-labelledby="chal-heading" class="section-animate hidden">
+      <div class="mb-8">
+        <h2 id="chal-heading" class="text-3xl font-display font-bold text-forest mb-2">Daily Eco-Challenges</h2>
+        <p class="text-muted">Earn XP and level up by making sustainable choices today. Resets at midnight.</p>
+      </div>
+
+      <div class="grid lg:grid-cols-3 gap-8">
+        <!-- Stats Sidebar -->
+        <div class="lg:col-span-1 space-y-4">
+          <div class="bg-forest text-white rounded-2xl p-6 shadow-md">
+            <h3 class="text-mint font-semibold uppercase tracking-wider text-sm mb-4">Current Level</h3>
+            <div class="text-3xl font-bold mb-4" id="level-label">🌱 Seedling</div>
+            <div class="flex justify-between text-sm mb-1">
+              <span>Progress to next</span>
+              <span id="xp-total" class="font-bold">0</span> XP
+            </div>
+            <div class="h-3 w-full bg-white bg-opacity-20 rounded-full overflow-hidden">
+              <div id="xp-bar-fill" class="xp-bar-fill bg-leaf w-0"></div>
+            </div>
+          </div>
+          
+          <div class="grid grid-cols-2 gap-4">
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 text-center card-hover">
+              <div class="text-3xl mb-1">🔥</div>
+              <div class="font-bold text-xl text-forest" id="streak-count">0 days</div>
+              <div class="text-xs text-muted uppercase font-bold">Streak</div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 text-center card-hover">
+              <div class="text-3xl mb-1">☁️</div>
+              <div class="font-bold text-xl text-leaf"><span id="co2-saved">0</span> kg</div>
+              <div class="text-xs text-muted uppercase font-bold">Saved Today</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Checklist -->
+        <div class="lg:col-span-2">
+          <div id="challenge-list" class="space-y-3">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         FEATURE D: EDUCATIONAL HUB
+         ========================================== -->
+    <section id="section-education" aria-labelledby="edu-heading" class="section-animate hidden">
+      <div class="mb-8">
+        <h2 id="edu-heading" class="text-3xl font-display font-bold text-forest mb-2">Climate Knowledge Hub</h2>
+        <p class="text-muted">Understand the science behind the numbers.</p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6">
+        
+        <!-- Card 1 -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 card-hover">
+          <div class="flex items-start gap-4">
+            <div class="p-3 bg-red-50 text-red-500 rounded-xl">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20"/><path d="m17 5-5-3-5 3"/><path d="m17 19-5 3-5-3"/></svg>
+            </div>
+            <div class="flex-1">
+              <h3 class="font-bold text-xl text-forest mb-2">The 1.5°C Target Explained</h3>
+              <p class="text-muted text-sm mb-4">Why is 1.5°C the magic number for global warming, and what happens if we cross it?</p>
+              <button data-edu-toggle="edu-1" aria-expanded="false" class="text-leaf font-bold text-sm flex items-center gap-1 hover:underline">Read more <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
+              <div id="edu-1" class="edu-card-content text-sm text-txt mt-2">
+                <p class="mb-3">The IPCC warns that exceeding 1.5°C of warming above pre-industrial levels significantly increases the risks of catastrophic climate impacts: extreme weather, sea-level rise, and ecosystem collapse.</p>
+                <div class="bg-surface p-3 rounded-lg border-l-4 border-red-500">
+                  <strong>Stat:</strong> We have a remaining carbon budget of ~250 GtCO₂ to maintain a 50% chance of staying below 1.5°C (IPCC AR6).
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 card-hover">
+          <div class="flex items-start gap-4">
+            <div class="p-3 bg-green-50 text-green-600 rounded-xl">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div class="flex-1">
+              <h3 class="font-bold text-xl text-forest mb-2">Why Diet is Your Biggest Lever</h3>
+              <p class="text-muted text-sm mb-4">Food production accounts for over a quarter of global greenhouse gas emissions.</p>
+              <button data-edu-toggle="edu-2" aria-expanded="false" class="text-leaf font-bold text-sm flex items-center gap-1 hover:underline">Read more <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
+              <div id="edu-2" class="edu-card-content text-sm text-txt mt-2">
+                <p class="mb-3">Meat and dairy production drive deforestation and methane emissions. Shifting towards a plant-based diet is one of the most effective ways an individual can reduce their footprint immediately.</p>
+                <div class="bg-surface p-3 rounded-lg border-l-4 border-green-500">
+                  <strong>Stat:</strong> Beef produces up to 60x more emissions per kg than peas (Poore & Nemecek, 2018).
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 card-hover">
+          <div class="flex items-start gap-4">
+            <div class="p-3 bg-blue-50 text-blue-500 rounded-xl">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><path d="M9 3v18"/><path d="M15 3v18"/></svg>
+            </div>
+            <div class="flex-1">
+              <h3 class="font-bold text-xl text-forest mb-2">Transport by the Numbers</h3>
+              <p class="text-muted text-sm mb-4">How you get around makes a huge difference. Compare modes per kilometer.</p>
+              <button data-edu-toggle="edu-3" aria-expanded="false" class="text-leaf font-bold text-sm flex items-center gap-1 hover:underline">Read more <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
+              <div id="edu-3" class="edu-card-content text-sm text-txt mt-2">
+                <p class="mb-3">Active transport (walking, cycling) is zero-emission. Public transit scales efficiency. Single-occupancy driving is heavily penalized in carbon accounting.</p>
+                <div class="bg-surface p-3 rounded-lg border-l-4 border-blue-500">
+                  <strong>Stat:</strong> A train commute emits ~75% less CO₂e per km than driving a petrol car alone.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 card-hover">
+          <div class="flex items-start gap-4">
+            <div class="p-3 bg-yellow-50 text-yellow-600 rounded-xl">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </div>
+            <div class="flex-1">
+              <h3 class="font-bold text-xl text-forest mb-2">Home Energy Deep Dive</h3>
+              <p class="text-muted text-sm mb-4">Heating and cooling dominate home energy. Discover appliance emission rankings.</p>
+              <button data-edu-toggle="edu-4" aria-expanded="false" class="text-leaf font-bold text-sm flex items-center gap-1 hover:underline">Read more <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
+              <div id="edu-4" class="edu-card-content text-sm text-txt mt-2">
+                <p class="mb-3">HVAC systems use the most power. Insulation and smart thermostats are critical upgrades. Even "vampire" standby power adds up.</p>
+                <div class="bg-surface p-3 rounded-lg border-l-4 border-yellow-500">
+                  <strong>Stat:</strong> Switching to a renewable energy tariff can cut home emissions by up to 100%.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 5 -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 card-hover">
+          <div class="flex items-start gap-4">
+            <div class="p-3 bg-purple-50 text-purple-600 rounded-xl">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>
+            </div>
+            <div class="flex-1">
+              <h3 class="font-bold text-xl text-forest mb-2">Fast Fashion's Hidden Carbon</h3>
+              <p class="text-muted text-sm mb-4">The lifecycle of clothing from fiber to landfill carries a massive carbon footprint.</p>
+              <button data-edu-toggle="edu-5" aria-expanded="false" class="text-leaf font-bold text-sm flex items-center gap-1 hover:underline">Read more <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
+              <div id="edu-5" class="edu-card-content text-sm text-txt mt-2">
+                <p class="mb-3">Polyester is derived from fossil fuels. Shipping and rapid disposal compound the problem. Buying secondhand extends lifecycle and avoids production emissions.</p>
+                <div class="bg-surface p-3 rounded-lg border-l-4 border-purple-500">
+                  <strong>Stat:</strong> The fashion industry accounts for ~10% of global carbon emissions.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 6 -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 card-hover">
+          <div class="flex items-start gap-4">
+            <div class="p-3 bg-orange-50 text-orange-500 rounded-xl">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </div>
+            <div class="flex-1">
+              <h3 class="font-bold text-xl text-forest mb-2">Carbon Offsets: Real or Greenwashing?</h3>
+              <p class="text-muted text-sm mb-4">Can planting trees really cancel out a flight? Understand offset quality criteria.</p>
+              <button data-edu-toggle="edu-6" aria-expanded="false" class="text-leaf font-bold text-sm flex items-center gap-1 hover:underline">Read more <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
+              <div id="edu-6" class="edu-card-content text-sm text-txt mt-2">
+                <p class="mb-3">High-quality offsets must be additional (wouldn't happen otherwise) and permanent. Reduction should always be prioritized before offsetting.</p>
+                <div class="bg-surface p-3 rounded-lg border-l-4 border-orange-500">
+                  <strong>Stat:</strong> Studies show many cheap forestry offsets fail the "additionality" test.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==========================================
+         FEATURE E: AI CLIMATE COACH
+         ========================================== -->
+    <section id="section-ai-coach" aria-labelledby="ai-heading" class="section-animate hidden h-[75vh] flex flex-col">
+      <div class="mb-6 flex justify-between items-end">
+        <div>
+          <h2 id="ai-heading" class="text-3xl font-display font-bold text-forest flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-leaf"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            AI Climate Coach
+          </h2>
+          <p class="text-muted">Personalized advice powered by Gemini 1.5 Flash.</p>
+        </div>
+        <button id="remove-key-btn" class="text-sm text-danger hover:underline">Change Key</button>
+      </div>
+
+      <!-- Key Setup -->
+      <div id="ai-key-setup" class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 max-w-lg mx-auto w-full text-center">
+        <div class="inline-flex justify-center items-center w-16 h-16 rounded-full bg-mint text-forest mb-4">
+          <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <h3 class="text-2xl font-bold mb-2 text-forest">Connect AI Coach</h3>
+        <p class="text-muted mb-6">Enter a free Google Gemini API key to chat with your personalized eco-coach. <a href="https://aistudio.google.com" target="_blank" class="text-leaf hover:underline">Get a key here</a>.</p>
+        
+        <div class="text-left mb-4">
+          <label for="gemini-key-input" class="sr-only">Gemini API Key</label>
+          <input type="password" id="gemini-key-input" placeholder="AIzaSy..." class="w-full bg-surface border border-gray-200 rounded-lg p-3 focus:ring-2 focus:ring-leaf outline-none font-mono">
+          <span id="key-error" class="error-msg mt-1"></span>
+        </div>
+        <button id="save-key-btn" class="w-full bg-forest text-white font-bold py-3 px-4 rounded-xl hover:bg-opacity-90">Save Key Locally</button>
+        <p class="text-xs text-muted mt-4 flex items-center justify-center gap-1">
+          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          🔒 Key stored locally only — never sent to our servers.
+        </p>
+      </div>
+
+      <!-- Chat Interface -->
+      <div id="ai-chat-area" class="hidden flex-col bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex-grow flex">
+        
+        <!-- Messages -->
+        <div id="chat-messages" class="flex-grow overflow-y-auto p-4 md:p-6 bg-surface" aria-live="polite">
+          <div class="chat-bubble mb-3 p-3 rounded-xl bg-white border border-gray-200">
+            Hi! I'm your AI Climate Coach. I have context on your latest calculator results and challenges. How can I help you lower your footprint today?
+          </div>
+        </div>
+
+        <!-- Input Area -->
+        <div class="p-4 bg-white border-t border-gray-100">
+          <div class="flex flex-wrap gap-2 mb-3">
+            <button data-starter="How do I reduce my transport footprint?" class="text-xs bg-mint text-forest px-3 py-1.5 rounded-full hover:bg-leaf hover:text-white transition-colors">How do I reduce my transport footprint?</button>
+            <button data-starter="What's my biggest win this week?" class="text-xs bg-mint text-forest px-3 py-1.5 rounded-full hover:bg-leaf hover:text-white transition-colors">What's my biggest win this week?</button>
+            <button data-starter="Give me a personalized challenge for today" class="text-xs bg-mint text-forest px-3 py-1.5 rounded-full hover:bg-leaf hover:text-white transition-colors">Personalized challenge</button>
+          </div>
+          <form id="chat-form" class="flex gap-2">
+            <input type="text" id="chat-input" placeholder="Ask your climate coach..." aria-label="Message the AI coach" class="flex-grow bg-surface border border-gray-200 rounded-xl p-3 focus:ring-2 focus:ring-leaf outline-none" autocomplete="off">
+            <button type="submit" aria-label="Send message" class="bg-forest text-white p-3 rounded-xl hover:bg-opacity-90 flex-shrink-0">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-forest text-white mt-auto py-8">
+    <div class="max-w-6xl mx-auto px-4 grid md:grid-cols-2 gap-8 items-center">
+      <div>
+        <div class="flex items-center gap-2 mb-2">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-leaf"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+          <span class="font-display font-bold text-lg tracking-wide">EcoTrack</span>
+        </div>
+        <p class="text-sm text-gray-400">Carbon Footprint Awareness Platform<br>Zero build steps. Data stored locally.</p>
+      </div>
+      <div class="flex flex-col md:items-end gap-3">
+        <button id="run-tests-btn" class="bg-leaf bg-opacity-20 hover:bg-opacity-30 text-leaf border border-leaf text-sm font-semibold py-1.5 px-4 rounded-lg transition-colors flex items-center gap-2">
+          🧪 Run Diagnostic Tests
+        </button>
+        <button id="clear-data-btn" class="text-xs text-gray-400 hover:text-white underline">Clear Local Data</button>
+      </div>
+    </div>
+    <div class="max-w-6xl mx-auto px-4 mt-8">
+      <pre id="test-output" class="bg-black bg-opacity-30 p-4 rounded-lg text-xs font-mono text-mint hidden"></pre>
+    </div>
+  </footer>
+
+  <!-- Modular Scripts -->
+  <script src="js/constants.js"></script>
+  <script src="js/calculator.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/challenges.js"></script>
+  <script src="js/ai-coach.js"></script>
+  <script src="test/test.js"></script>
+  <script src="js/ui.js"></script>
+  
+  <script>
+    // Ensure test output is visible when button clicked
+    document.getElementById('run-tests-btn').addEventListener('click', () => {
+      document.getElementById('test-output').classList.remove('hidden');
+    });
+  </script>
+</body>
+</html>

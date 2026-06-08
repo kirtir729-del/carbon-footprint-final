@@ -2,6 +2,9 @@
 
 A zero-dependency, <5MB single-page application (SPA) to calculate, track, and reduce your carbon footprint with actionable challenges and AI-driven coaching.
 
+## Live Deployment
+
+🚀 **[View the Live Application Here](https://kushagra-nigam-java.github.io/carbon-footprint/)**
 ## Architecture Diagram
 
 ```ascii
